@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Registration</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        h2 {
+            border-bottom: 2px solid #00f3ff;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+            position: relative;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="text"], input[type="email"], select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        
+        /* Rekomendasi autocomplete */
+        .autocomplete-items {
+            position: absolute;
+            border: 1px solid #d4d4d4;
+            border-bottom: none;
+            border-top: none;
+            z-index: 99;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background-color: #fff;
+        }
+        .autocomplete-items div {
+            padding: 10px;
+            cursor: pointer;
+            border-bottom: 1px solid #d4d4d4;
+        }
+        .autocomplete-items div:hover {
+            background-color: #e9e9e9;
+        }
+
+        /* Kode pos*/
+        .result-card {
+            margin-top: 20px;
+            border: 1px solid #c3e6cb;
+            border-radius: 4px;
+            display: none;
+        }
+        .result-header {
+            background-color: #28a745;
+            color: white;
+            padding: 10px 15px;
+            font-weight: bold;
+            border-top-left-radius: 4px;
+            border-top-right-radius: 4px;
+        }
+        .result-body {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-bottom-left-radius: 4px;
+            border-bottom-right-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>1. Form Registrasi Mahasiswa</h2>
+        <form id="regForm">
+            <div class="form-group">
+                <label for="namaMhs">Nama Mahasiswa</label>
+                <input type="text" id="namaMhs" placeholder="Enter your name..." autocomplete="off">
+                <div id="autocomplete-list" class="autocomplete-items"></div>
+            </div>
+            <div class="form-group">
+                <label for="emailMhs">Email Aktif</label>
+                <input type="email" id="emailMhs" placeholder="Enter you email here...">
+            </div>
+            <div class="form-group">
+                <label for="nim">NIM</label>
+                <input type="text" id="nim" placeholder="Nomor Induk Mahasiswa">
+            </div>
+            <div class="form-group">
+                <label for="matkul">Mata Kuliah</label>
+                <input type="text" id="matkul" placeholder="Mata Kuliah">
+            </div>
+            <div class="form-group">
+                <label for="dosen">Dosen Pengampu</label>
+                <input type="text" id="dosen" placeholder="Nama Dosen">
+            </div>
+            <button type="submit">Submit Registrasi</button>
+        </form>
+    </div>
+
+    <div class="container">
+        <h2>2. Pencarian Kode Pos Indonesia</h2>
+        <p>Cari kode pos di wilayah Indonesia dengan memilih dropdown di bawah ini.</p>
+        
+        <div class="form-group">
+            <label for="provinsi">Provinsi</label>
+            <select id="provinsi">
+                <option value="">-- Pilih Provinsi --</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="kota">Kota atau Kabupaten</label>
+            <select id="kota" disabled>
+                <option value="">-- Pilih Kota/Kabupaten --</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="kecamatan">Kecamatan</label>
+            <select id="kecamatan" disabled>
+                <option value="">-- Pilih Kecamatan --</option>
+            </select>
+        </div>
+        
+        <button id="btnCariPos">Cari Kode Pos</button>
+
+        <div id="hasilPos" class="result-card">
+            <div class="result-header" id="namaDaerahHead">Hasil</div>
+            <div class="result-body" id="detailDaerahBody"></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>3. Dynamic Drop Down List dengan JavaScript</h2>
+        
+        <div style="display: flex; gap: 20px;">
+            <div class="form-group" style="flex: 1;">
+                <select id="kategoriHari">
+                    <option value="">Pilih Hari Kuliah</option>
+                    <option value="Senin">Senin</option>
+                    <option value="Selasa">Selasa</option>
+                    <option value="Rabu">Rabu</option>
+                    <option value="Kamis">Kamis</option>
+                    <option value="Jumat">Jumat</option>
+                </select>
+            </div>
+            <div class="form-group" style="flex: 1;">
+                <select id="kelasKuliah">
+                    <option value="">Pilih Jam Kelas</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* Autocomplete & Validasi Form*/
+        const namaMahasiswa = ["Wijdan Razefi Al Hawwari", "Raditya Akmal", "Fajar Baskoro", "Ahmad Naufal Farras", "Rafli Djanuar Anangsyah", "Faiz Akbar Hizbullah", "Arvito Rajapandya Natlysandro", "Sultan Hamdi Jailani Daulay, Syauqi Nabil Tasri, Wayan Raditya Putra, Joko Widodo, Prabowo Subianto"];
+        const inputNama = document.getElementById("namaMhs");
+        const listNama = document.getElementById("autocomplete-list");
+
+        // Event listener saat mengetik nama
+        inputNama.addEventListener("input", function() {
+            let listHTML = "";
+            let val = this.value;
+            listNama.innerHTML = ""; // Bersihkan list sebelumnya
+            
+            if (!val) return false;
+
+            // Cari nama yang cocok
+            for (let i = 0; i < namaMahasiswa.length; i++) {
+                if (namaMahasiswa[i].substr(0, val.length).toUpperCase() == val.toUpperCase()) {
+                    // Buat elemen div untuk setiap nama yang cocok
+                    listHTML += `<div onclick="pilihNama('${namaMahasiswa[i]}')">
+                                  <strong>${namaMahasiswa[i].substr(0, val.length)}</strong>${namaMahasiswa[i].substr(val.length)}
+                                 </div>`;
+                }
+            }
+            listNama.innerHTML = listHTML;
+        });
+
+        function pilihNama(nama) {
+            inputNama.value = nama;
+            listNama.innerHTML = "";
+        }
+
+        document.addEventListener("click", function (e) {
+            if (e.target !== inputNama) {
+                listNama.innerHTML = "";
+            }
+        });
+
+        // Validasi form submit (memunculkan alert)
+        document.getElementById("regForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById("emailMhs").value;
+            const nama = inputNama.value;
+            
+            if (email.trim() === "") {
+                alert("Email Tidak Boleh Kosong");
+                return;
+            }
+            if (nama.trim() === "") {
+                alert("Nama Mahasiswa harus diisi!");
+                return;
+            }
+            
+            alert("Form berhasil disubmit!\nNama: " + nama + "\nEmail: " + email);
+        });
+
+
+        /* Mock database (tiruan) untuk Kode Pos*/
+        const dataWilayah = {
+            "Jawa Timur": {
+                "Surabaya": {
+                    "Sukolilo": "60111",
+                    "Gubeng": "60281",
+                    "Wonokromo": "60286"
+                },
+                "Lamongan": {
+                    "Paciran": "62264",
+                    "Brondong": "62263"
+                }
+            },
+            "Jawa Tengah": {
+                "Semarang": {
+                    "Tembalang": "50275",
+                    "Banyumanik": "50269"
+                }
+            }
+        };
+
+        const selProvinsi = document.getElementById("provinsi");
+        const selKota = document.getElementById("kota");
+        const selKecamatan = document.getElementById("kecamatan");
+
+        // Load data provinsi saat load halaman
+        for (let prov in dataWilayah) {
+            selProvinsi.options[selProvinsi.options.length] = new Option(prov, prov);
+        }
+
+        // Saat Provinsi berubah, ubah list kota
+        selProvinsi.addEventListener("change", function() {
+            selKota.length = 1; // Reset dropdown kota
+            selKecamatan.length = 1;
+            selKota.disabled = true;
+            selKecamatan.disabled = true;
+
+            if (this.value !== "") {
+                selKota.disabled = false;
+                for (let kota in dataWilayah[this.value]) {
+                    selKota.options[selKota.options.length] = new Option(kota, kota);
+                }
+            }
+        });
+
+        // Saat Kota berubah, ubah list kecamatan
+        selKota.addEventListener("change", function() {
+            selKecamatan.length = 1; 
+            selKecamatan.disabled = true;
+
+            if (this.value !== "") {
+                selKecamatan.disabled = false;
+                let prov = selProvinsi.value;
+                for (let kec in dataWilayah[prov][this.value]) {
+                    selKecamatan.options[selKecamatan.options.length] = new Option(kec, kec);
+                }
+            }
+        });
+
+        // Tombol cari kode pos
+        document.getElementById("btnCariPos").addEventListener("click", function() {
+            let prov = selProvinsi.value;
+            let kota = selKota.value;
+            let kec = selKecamatan.value;
+            let divHasil = document.getElementById("hasilPos");
+            
+            if(prov && kota && kec) {
+                let kodePos = dataWilayah[prov][kota][kec];
+                document.getElementById("namaDaerahHead").innerText = kec;
+                document.getElementById("detailDaerahBody").innerHTML = `Kode pos <strong>${kodePos}</strong> untuk daerah Kelurahan/Kecamatan ${kec}, Kota/Kabupaten ${kota}, Provinsi ${prov}.`;
+                divHasil.style.display = "block";
+            } else {
+                alert("Harap lengkapi pilihan Provinsi, Kota, dan Kecamatan.");
+            }
+        });
+
+        /* Dynamic drop down (hari -> jam kuliah) */
+        const dataHari = {
+            "Senin": ["07.00 - 09.00", "10.00 - 12.00", "13.00 - 17.00"],
+            "Selasa": ["07.00 - 09.00", "10.00 - 12.00", "13.00 - 16.00"],
+            "Rabu": ["10.00 - 12.00", "13.00 - 17.00"],
+            "Kamis": ["07.00 - 09.00", "10.00 - 12.00", "13.00 - 17.00"],
+            "Jumat": ["07.00 - 09.00", "13.00 - 15.00", "16.00 - 17.00"],
+        };
+
+        const selKategori = document.getElementById("kategoriHari");
+        const selKelas = document.getElementById("kelasKuliah");
+
+        selKategori.addEventListener("change", function() {
+            // Bersihkan dropdown jam kelas tiap kategori berubah
+            selKelas.innerHTML = '<option value="">Pilih Jam Kuliah</option>';
+            
+            let kategoriTerpilih = this.value;
+            
+            if (kategoriTerpilih && dataHari[kategoriTerpilih]) {
+                let listKelas = dataHari[kategoriTerpilih];
+                
+                // Masukkan data kelas ke dropdown kedua
+                listKelas.forEach(function(kelas) {
+                    let option = document.createElement("option");
+                    option.text = kelas;
+                    option.value = kelas;
+                    selKelas.add(option);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
